@@ -1,0 +1,70 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C_Hangul.h>
+LiquidCrystal_I2C_Hangul lcd(0x27,16,2);
+const int Buzzer = 3;
+const int Smoke_Sensor = 4;
+char Volt_Disp[17] = " S=000 ";
+const int L_Motor_Data1 = 2;
+const int L_Motor_Data2 = 15;
+void FORWARD_L_R(void);
+void setup()
+{ delay(500);
+Serial.begin(9600);
+Serial.println("Air_Pollution_Alert_System" );
+delay(500);
+pinMode(Buzzer, OUTPUT);
+pinMode(L_Motor_Data1, OUTPUT);
+pinMode(L_Motor_Data2, OUTPUT);
+lcd.init();
+lcd.backlight();
+delay(1000);
+lcd.setCursor(0,0);
+lcd.print( " Air_Pollution " );
+lcd.setCursor(0,1);
+lcd.print( " Alert_System " );
+delay(3000);
+digitalWrite(Buzzer , HIGH);
+delay(1000);
+digitalWrite(Buzzer , LOW);
+delay(500);
+lcd.clear( );
+delay(500);
+FORWARD_L_R();
+delay(2000);
+}
+void loop()
+{
+int Smoke_Sensor = analogRead(A0);
+int Smoke_Sensor_Temp = (( Smoke_Sensor/1024.0 )*5000 ) / 10;
+int Smoke_Sensor_Temp1 = Smoke_Sensor_Temp; Volt_Disp[9] = (
+Smoke_Sensor_Temp%10 )+48;
+Smoke_Sensor_Temp = Smoke_Sensor_Temp/10;
+Volt_Disp[8] = ( Smoke_Sensor_Temp%10 )+48;
+Smoke_Sensor_Temp = Smoke_Sensor_Temp/10;
+Volt_Disp[7] = ( Smoke_Sensor_Temp%10 )+48;
+Serial.println("Smoke_Sensor" );
+delay(500);
+Serial.println(Smoke_Sensor_Temp1);
+delay(500);
+lcd.setCursor(0,0);
+lcd.print(Volt_Disp); 
+delay(3000);
+if(Smoke_Sensor_Temp1 >= 100 )
+{
+digitalWrite(Buzzer , HIGH);
+delay(1000);
+digitalWrite(Buzzer , LOW);
+delay(500);
+FORWARD_L_R();
+delay(2000);
+}
+}
+void FORWARD_L_R()
+{
+digitalWrite(L_Motor_Data1, HIGH);
+digitalWrite(L_Motor_Data2, LOW);
+delay(2000);
+digitalWrite(L_Motor_Data1, LOW);
+digitalWrite(L_Motor_Data2, LOW);
+delay(1000);
+} 
